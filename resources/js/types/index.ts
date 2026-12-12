@@ -67,6 +67,13 @@ export interface TaskItem {
     from_template: boolean;
 }
 
+/** Hari H untuk kalender timeline: `date` bila pasti, `estimated_month` ("YYYY-MM") bila baru perkiraan. */
+export interface TimelineWedding {
+    date: string | null;
+    estimated_month: string | null;
+    couple: string | null;
+}
+
 export interface BudgetItemData {
     id: number;
     name: string;

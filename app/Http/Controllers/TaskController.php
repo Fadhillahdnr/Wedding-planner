@@ -36,6 +36,12 @@ class TaskController extends Controller
             'members' => $wedding->members()->with('user:id,name')->get()->map(fn ($m) => ['id' => $m->user_id, 'name' => $m->user->name]),
             'slots' => VendorSlot::query()->orderBy('sort_order')->get(['id', 'name']),
             'today' => now($wedding->timezone)->toDateString(),
+            // Untuk kalender: Hari H ditandai di tanggalnya (seperti tanggal merah). Bila hanya bulan perkiraan, tidak ada tanggal.
+            'wedding' => [
+                'date' => $wedding->target_date?->toDateString(),
+                'estimated_month' => $wedding->dateIsEstimated() ? $wedding->target_month->format('Y-m') : null,
+                'couple' => collect([$wedding->partner_one_name, $wedding->partner_two_name])->filter()->implode(' & ') ?: null,
+            ],
             'templateLabel' => WeddingTemplates::LABEL,
         ]);
     }
