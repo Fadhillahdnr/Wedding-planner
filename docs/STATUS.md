@@ -15,6 +15,11 @@ Belum: video/audio di Kenangan, tag/kategori kenangan, notifikasi, sidebar (navi
 Selesai dan dilihat di browser (desktop + mobile 390): video `public/videos/our-little-world.mp4` sebagai stage sticky, video ber-scrub mengikuti scroll, (GSAP ScrollTrigger), 6 adegan.
 Video disajikan scrub (all-intra + route berdukungan Range). Belum: uji reduced motion/tablet/Safari/jaringan lambat.
 
+## Timeline sebagai kalender (2026-12-12)
+Tab Kalender (sekarang tampilan awal) punya skala **Tahun / Bulan / Hari**. Tahun: 12 bulan mini dengan titik pada tanggal bertugas; Bulan: grid dengan judul tugas (titik di ponsel); Hari: strip pekan + daftar tugas + tambah tugas di tanggal itu. Di bawah kalender ada **Keterangan** yang ikut periode yang dilihat (semua tanggal bertugas, dikelompokkan per bulan di skala Tahun). Hari H ditandai lingkaran penuh + baris khusus "Hari pernikahan …" (seperti tanggal merah); bila baru bulan perkiraan, hanya ada catatan, tanpa penanda tanggal.
+Kode: `components/timeline/calendar-view.tsx`, `lib/calendar.ts`; `TaskController@index` mengirim prop `wedding` (`date`, `estimated_month`, `couple`). Form "Tambah tugas" di atas halaman hanya tampil di Roadmap dan Fokus; di Kalender lewat tombol "Tambah tugas" (membuka tampilan Hari).
+Diverifikasi: tsc, eslint, prettier, pint, Pest (136 lulus), dan dilihat di Chromium (desktop dan 390 px, mode gelap) dengan data DemoSeeder di DB uji. Belum: mode terang, tablet, Safari, uji keyboard/axe otomatis. Belum ada tugas lain (pembayaran, pertemuan vendor) di kalender; hanya tugas timeline dan Hari H.
+
 ## Sebagian
 - Cloudinary: foto pertemuan + dokumen kandidat selesai dan diuji dengan fake (14 test); **belum diverifikasi ke Cloudinary sungguhan** — jalankan `php artisan media:check`.
 - Satu Playwright smoke test (`tests/e2e/smoke.spec.ts`) lulus lokal terhadap server dev + Chromium yang sudah ada (`E2E_CHROMIUM`); **belum masuk CI**. Belum ada Vitest/axe.

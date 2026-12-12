@@ -88,3 +88,21 @@ it('lets a user create a task of their own', function () {
 
     expect(Task::first())->title->toBe('Cek gedung kedua')->source->toBe('user')->offset_value->toBeNull();
 });
+
+it('gives the calendar the wedding day and the couple names', function () {
+    [$user] = workspace(['target_date' => '2028-09-28', 'partner_one_name' => 'Adil', 'partner_two_name' => 'Regina']);
+
+    $this->actingAs($user)->get('/timeline')->assertInertia(fn ($page) => $page
+        ->where('wedding.date', '2028-09-28')
+        ->where('wedding.estimated_month', null)
+        ->where('wedding.couple', 'Adil & Regina'));
+});
+
+it('tells the calendar when only an estimated month is known', function () {
+    [$user] = workspace(['target_date' => null, 'target_month' => '2028-09-01']);
+
+    $this->actingAs($user)->get('/timeline')->assertInertia(fn ($page) => $page
+        ->where('wedding.date', null)
+        ->where('wedding.estimated_month', '2028-09')
+        ->where('wedding.couple', null));
+});
