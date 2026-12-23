@@ -158,6 +158,11 @@ class GameEngine
     {
         DB::transaction(function () use ($round, $user) {
             $round = GameRound::query()->lockForUpdate()->findOrFail($round->id);
+            $this->assertMember($round->session, $user);
+            // Sudah ditutup (pasangan lebih dulu melewati, atau tombol terpencet dua kali): tidak ada yang perlu dilakukan.
+            if ($round->closed_at !== null) {
+                return;
+            }
             $this->assertPlayable($round->session, $round, $user);
             abort_if(in_array($round->status, ['terbuka', 'dilewati'], true), 422);
 

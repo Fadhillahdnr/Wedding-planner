@@ -167,3 +167,15 @@ it('tidak mengulang soal yang sudah dipakai', function () {
     expect($all->unique()->count())->toBe($all->count());
     expect(count($first))->toBeGreaterThan(0);
 });
+
+it('melewati ronde yang sudah ditutup tidak error (tombol dobel atau pasangan lebih dulu)', function () {
+    GameQuestion::create(['type' => 'dua_jawaban', 'text' => 'Satu', 'options' => ['a', 'b'], 'level' => 'ringan']);
+    GameQuestion::create(['type' => 'dua_jawaban', 'text' => 'Dua', 'options' => ['a', 'b'], 'level' => 'ringan']);
+    [$a, $b] = gameCouple();
+    $this->actingAs($a)->post('/permainan', ['type' => 'dua_jawaban', 'level' => 'ringan']);
+    $round = GameRound::query()->orderBy('position')->firstOrFail();
+
+    $this->actingAs($a)->post("/permainan/ronde/{$round->id}/lewati")->assertRedirect();
+    $this->actingAs($b)->post("/permainan/ronde/{$round->id}/lewati")->assertRedirect();
+    expect($round->fresh()->status)->toBe('dilewati');
+});
