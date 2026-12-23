@@ -15,6 +15,8 @@ interface Props {
     video?: boolean;
     /** Izinkan dokumen PDF. */
     pdf?: boolean;
+    /** Sembunyikan daftar thumbnail (ditampilkan oleh komponen lain, mis. carousel). */
+    hideItems?: boolean;
 }
 
 function xsrf(): string {
@@ -62,7 +64,7 @@ const percent = (fraction: number) => `${Math.round(Math.min(1, Math.max(0, frac
  * Unggah langsung ke Cloudinary dengan tanda tangan dari server; server memverifikasi ulang sebelum berkas tampil.
  * Foto/video dikompres di browser dulu (HEIC → JPEG, MOV → MP4) agar kecil tetapi tetap jernih.
  */
-export function MediaGallery({ target, targetId, items, label, video = false, pdf = false }: Props) {
+export function MediaGallery({ target, targetId, items, label, video = false, pdf = false, hideItems = false }: Props) {
     const { media } = usePage<SharedData>().props;
     const input = useRef<HTMLInputElement>(null);
     const [status, setStatus] = useState<string | null>(null);
@@ -135,7 +137,7 @@ export function MediaGallery({ target, targetId, items, label, video = false, pd
 
     return (
         <div className="space-y-2">
-            {items.length > 0 && (
+            {!hideItems && items.length > 0 && (
                 <ul className="flex flex-wrap gap-2">
                     {items.map((m) => (
                         <li key={m.id} className="border-line relative size-24 overflow-hidden rounded-md border">

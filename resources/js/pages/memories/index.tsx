@@ -1,16 +1,16 @@
 import { ConfirmDialog } from '@/components/planner/confirm-dialog';
 import { EmptyState } from '@/components/planner/empty-state';
 import { TextAreaField, TextField } from '@/components/planner/field';
+import { MediaCarousel } from '@/components/planner/media-carousel';
 import { MediaGallery } from '@/components/planner/media-gallery';
 import { PageHeader } from '@/components/planner/page-header';
-import { SimplePagination } from '@/components/planner/pagination';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import AppLayout from '@/layouts/app-layout';
 import { tanggal } from '@/lib/format';
 import { type MediaItem } from '@/types';
-import { Head, router, useForm } from '@inertiajs/react';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { Head, InfiniteScroll, router, useForm } from '@inertiajs/react';
+import { Heart, Pencil, Plus, Trash2 } from 'lucide-react';
 import { FormEventHandler, useEffect, useState } from 'react';
 
 interface Memory {
@@ -22,7 +22,7 @@ interface Memory {
 }
 
 interface Props {
-    memories: { data: Memory[]; prev_page_url: string | null; next_page_url: string | null };
+    memories: { data: Memory[] };
 }
 
 function MemoryDialog({ open, onOpenChange, memory }: { open: boolean; onOpenChange: (o: boolean) => void; memory: Memory | null }) {
@@ -89,6 +89,60 @@ function MemoryDialog({ open, onOpenChange, memory }: { open: boolean; onOpenCha
     );
 }
 
+/** Satu kenangan dalam format feed: header, media geser, lalu cerita dengan "selengkapnya". */
+function MemoryPost({ memory: m, onEdit, onDelete }: { memory: Memory; onEdit: () => void; onDelete: () => void }) {
+    const [expanded, setExpanded] = useState(false);
+    const long = (m.caption?.length ?? 0) > 110 || (m.caption?.split('\n').length ?? 0) > 2;
+
+    return (
+        <li>
+            <article aria-labelledby={`kenangan-${m.id}`}>
+                <header className="flex items-center gap-3 pb-3">
+                    <span className="bg-brand-soft text-brand flex size-10 shrink-0 items-center justify-center rounded-full" aria-hidden="true">
+                        <Heart className="size-4" strokeWidth={1.5} />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                        <h2 id={`kenangan-${m.id}`} className="truncate text-base leading-tight font-medium">
+                            {m.title}
+                        </h2>
+                        {m.happened_on && <p className="text-ink-faint text-xs">{tanggal(m.happened_on)}</p>}
+                    </div>
+                    <Button variant="ghost" size="icon" className="size-11" aria-label={`Ubah ${m.title}`} onClick={onEdit}>
+                        <Pencil className="size-4" strokeWidth={1.5} aria-hidden="true" />
+                    </Button>
+                    <Button variant="ghost" size="icon" className="size-11" aria-label={`Hapus ${m.title}`} onClick={onDelete}>
+                        <Trash2 className="size-4" strokeWidth={1.5} aria-hidden="true" />
+                    </Button>
+                </header>
+
+                {/* Di ponsel media melebar sampai tepi layar (gutter halaman 16px). */}
+                <div className="-mx-4 sm:mx-0">
+                    <MediaCarousel items={m.media} title={m.title} />
+                </div>
+
+                {m.caption && (
+                    <div className="mt-3">
+                        <p className={`text-ink-soft whitespace-pre-line ${expanded ? '' : 'line-clamp-2'}`}>{m.caption}</p>
+                        {long && (
+                            <button
+                                type="button"
+                                className="text-ink-faint inline-flex min-h-11 items-center text-sm"
+                                onClick={() => setExpanded((v) => !v)}
+                            >
+                                {expanded ? 'sembunyikan' : 'selengkapnya'}
+                            </button>
+                        )}
+                    </div>
+                )}
+
+                <div className="mt-1">
+                    <MediaGallery target="memory" targetId={m.id} items={m.media} video hideItems label="Tambah foto atau video" />
+                </div>
+            </article>
+        </li>
+    );
+}
+
 export default function MemoriesIndex({ memories }: Props) {
     const [editing, setEditing] = useState<Memory | null>(null);
     const [dialogOpen, setDialogOpen] = useState(false);
@@ -126,48 +180,26 @@ export default function MemoriesIndex({ memories }: Props) {
                         Mulai dari momen pertama kalian bertemu, lamaran, atau hari ini.
                     </EmptyState>
                 ) : (
-                    <ul className="grid gap-x-8 gap-y-10 md:grid-cols-2">
-                        {memories.data.map((m) => (
-                            <li key={m.id} className="border-line border-t pt-4">
-                                <div className="flex items-start justify-between gap-3">
-                                    <div>
-                                        <h2 className="text-2xl font-medium">{m.title}</h2>
-                                        {m.happened_on && <p className="text-ink-faint text-sm">{tanggal(m.happened_on)}</p>}
-                                    </div>
-                                    <div className="flex">
-                                        <Button
-                                            variant="ghost"
-                                            size="icon"
-                                            className="size-11"
-                                            aria-label={`Ubah ${m.title}`}
-                                            onClick={() => {
-                                                setEditing(m);
-                                                setDialogOpen(true);
-                                            }}
-                                        >
-                                            <Pencil className="size-4" strokeWidth={1.5} aria-hidden="true" />
-                                        </Button>
-                                        <Button
-                                            variant="ghost"
-                                            size="icon"
-                                            className="size-11"
-                                            aria-label={`Hapus ${m.title}`}
-                                            onClick={() => setDeleting(m)}
-                                        >
-                                            <Trash2 className="size-4" strokeWidth={1.5} aria-hidden="true" />
-                                        </Button>
-                                    </div>
-                                </div>
-                                {m.caption && <p className="text-ink-soft mt-2 max-w-prose whitespace-pre-line">{m.caption}</p>}
-                                <div className="mt-4">
-                                    <MediaGallery target="memory" targetId={m.id} items={m.media} video label="Tambah foto atau video" />
-                                </div>
-                            </li>
-                        ))}
-                    </ul>
+                    <InfiniteScroll
+                        data="memories"
+                        className="mx-auto w-full max-w-[470px]"
+                        loading={<p className="text-ink-faint py-6 text-center text-sm">Memuat kenangan…</p>}
+                    >
+                        <ul className="space-y-8">
+                            {memories.data.map((m) => (
+                                <MemoryPost
+                                    key={m.id}
+                                    memory={m}
+                                    onEdit={() => {
+                                        setEditing(m);
+                                        setDialogOpen(true);
+                                    }}
+                                    onDelete={() => setDeleting(m)}
+                                />
+                            ))}
+                        </ul>
+                    </InfiniteScroll>
                 )}
-
-                <SimplePagination prev={memories.prev_page_url} next={memories.next_page_url} />
             </div>
 
             <MemoryDialog open={dialogOpen} onOpenChange={setDialogOpen} memory={editing} />

@@ -24,7 +24,7 @@ class MemoryController extends Controller
                 'media' => $m->media->map(fn ($a) => ['id' => $a->id, 'kind' => $a->kind, 'format' => $a->format, 'bytes' => (int) $a->bytes])->values(),
             ]);
 
-        return Inertia::render('memories/index', ['memories' => $memories]);
+        return Inertia::render('memories/index', ['memories' => Inertia::scroll($memories)]);
     }
 
     public function store(Request $request, ActivityLogger $log)
