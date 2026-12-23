@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\GameController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LandingVideoController;
@@ -68,6 +69,16 @@ Route::middleware(['auth', 'workspace'])->group(function () {
     Route::post('catatan', [LoveNoteController::class, 'store'])->name('notes.store');
     Route::put('catatan/{note}', [LoveNoteController::class, 'update'])->name('notes.update');
     Route::delete('catatan/{note}', [LoveNoteController::class, 'destroy'])->name('notes.destroy');
+
+    Route::get('permainan', [GameController::class, 'index'])->name('games.index');
+    Route::post('permainan', [GameController::class, 'store'])->name('games.store');
+    Route::get('permainan/{session}', [GameController::class, 'show'])->name('games.show');
+    Route::post('permainan/{session}/setuju', [GameController::class, 'approve'])->name('games.approve');
+    Route::delete('permainan/{session}/tolak', [GameController::class, 'decline'])->name('games.decline');
+    Route::post('permainan/ronde/{round}/jawab', [GameController::class, 'answer'])->middleware('throttle:60,1')->name('games.answer');
+    Route::post('permainan/ronde/{round}/nilai', [GameController::class, 'judge'])->name('games.judge');
+    Route::post('permainan/ronde/{round}/lewati', [GameController::class, 'skip'])->name('games.skip');
+    Route::post('permainan/ronde/{round}/lanjut', [GameController::class, 'next'])->name('games.next');
 
     Route::post('media/tanda-tangan', [MediaController::class, 'signature'])->middleware('throttle:media-signature')->name('media.signature');
     Route::post('media/{asset}/konfirmasi', [MediaController::class, 'confirm'])->middleware('throttle:media-signature')->name('media.confirm');

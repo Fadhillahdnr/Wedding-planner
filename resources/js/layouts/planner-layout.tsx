@@ -10,7 +10,7 @@ import {
 import { cn } from '@/lib/utils';
 import { type SharedData } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
-import { CalendarRange, House, Images, LogOut, Mail, Settings2, Store, UserRound, Wallet } from 'lucide-react';
+import { CalendarRange, Gamepad2, House, Images, LogOut, Mail, Settings2, Store, UserRound, Wallet } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 
 const nav = [
@@ -20,6 +20,7 @@ const nav = [
     { title: 'Vendor', href: '/vendor', icon: Store },
     { title: 'Kenangan', href: '/kenangan', icon: Images },
     { title: 'Catatan', href: '/catatan', icon: Mail },
+    { title: 'Permainan', href: '/permainan', icon: Gamepad2 },
 ];
 
 function isActive(url: string, href: string) {
