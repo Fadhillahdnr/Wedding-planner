@@ -27,4 +27,12 @@ Catatan yang diterima / belum dikerjakan:
 
 ## Status
 
-Lihat `docs/STATUS.md` (belum ditulis) untuk daftar selesai / sebagian / belum.
+Lihat `docs/STATUS.md` untuk daftar selesai / sebagian / belum.
+
+## Riwayat terbaru
+
+- Landing sinematik: video mengikuti scroll (scrub), salinan all-intra, route berdukungan Range; video lebih jernih (CRF 18 + hqdn3d), zoom dikurangi.
+- Media: unggah HEIC/MOV dengan kompresi di browser, dukungan video pada Kenangan (detail di `docs/CLOUDINARY.md`).
+- Seeder `ReginaPadilSeeder` untuk memasukkan rencana pernikahan dari dokumen pribadi (belum ada test).
+
+Tinjauan visual di atas dilakukan sebelum landing sinematik dan fitur video; halaman tersebut belum ditinjau ulang dengan cara yang sama.

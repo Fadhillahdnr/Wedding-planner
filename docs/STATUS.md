@@ -9,7 +9,11 @@ dashboard; pengaturan; seeder demo (dev saja); 102 test Pest di PostgreSQL (term
 Selesai & diuji (Pest, 128 lulus): landing publik `/`, Kenangan (foto lewat Cloudinary privat), Catatan (privat/bersama + tanggal buka, dipaksa di server), countdown hidup, hero dashboard.
 Kode selesai tetapi **belum dilihat di browser**: dunia 3D (lihat `docs/WORLD_3D.md`).
 Keputusan: Hari H tetap `date` (aturan AGENTS.md), bukan datetime; palet pastel hanya untuk landing & dunia 3D, halaman fungsional tetap memakai token MASTER.md.
-Belum: video/audio di Kenangan, tag/kategori kenangan, notifikasi, sidebar (navigasi tetap top bar + bottom bar), Vitest/axe.
+Foto dan **video** di Kenangan: unggah HEIC/MOV dengan kompresi di browser (`resources/js/lib/compress-media.ts`), pemutar video, sampul video; ada test (fake). Alur sungguhan ke Cloudinary belum diuji (lihat "Sebagian").
+Belum: audio di Kenangan, tag/kategori kenangan, notifikasi, sidebar (navigasi tetap top bar + bottom bar), Vitest/axe.
+
+## Data pribadi (seeder)
+`database/seeders/ReginaPadilSeeder.php`: memasukkan rencana pernikahan dari dokumen pribadi (anggaran, sumber dana, tugas) ke workspace pengguna. Dijalankan manual: `PLAN_OWNER_EMAIL=... php artisan db:seed --class=ReginaPadilSeeder`; idempotent. **Belum ada test**, dan belum dijalankan terhadap DB sungguhan. Angka berasal dari dokumen, bukan dari kode.
 
 ## Landing sinematik (docs/LANDING_CINEMATIC.md)
 Selesai dan dilihat di browser (desktop + mobile 390): video `public/videos/our-little-world.mp4` sebagai stage sticky, video ber-scrub mengikuti scroll, (GSAP ScrollTrigger), 6 adegan.
@@ -21,7 +25,8 @@ Kode: `components/timeline/calendar-view.tsx`, `lib/calendar.ts`; `TaskControlle
 Diverifikasi: tsc, eslint, prettier, pint, Pest (136 lulus), dan dilihat di Chromium (desktop dan 390 px, mode gelap) dengan data DemoSeeder di DB uji. Belum: mode terang, tablet, Safari, uji keyboard/axe otomatis. Belum ada tugas lain (pembayaran, pertemuan vendor) di kalender; hanya tugas timeline dan Hari H.
 
 ## Sebagian
-- Cloudinary: foto pertemuan + dokumen kandidat selesai dan diuji dengan fake (14 test); **belum diverifikasi ke Cloudinary sungguhan** — jalankan `php artisan media:check`.
+- Cloudinary: foto pertemuan, dokumen kandidat, serta foto/video Kenangan selesai dan diuji dengan fake; **belum diverifikasi ke Cloudinary sungguhan** (termasuk alur HEIC/MOV) — jalankan `php artisan media:check`, lalu coba unggah satu MOV dan satu HEIC dari UI.
+- Angka jumlah test (102 / 128) di dokumen ini berasal dari sebelum commit media. Dihitung ulang 2026-12-12: 136 lulus.
 - Satu Playwright smoke test (`tests/e2e/smoke.spec.ts`) lulus lokal terhadap server dev + Chromium yang sudah ada (`E2E_CHROMIUM`); **belum masuk CI**. Belum ada Vitest/axe.
 - Tinjauan visual dilakukan (lihat PROGRESS.md); pemeriksaan keyboard/axe belum otomatis.
 
