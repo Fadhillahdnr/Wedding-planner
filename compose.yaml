@@ -53,9 +53,12 @@ services:
       - node_modules:/var/www/html/node_modules
 
   # Quick tunnel Cloudflare: URL https://<acak>.trycloudflare.com berubah tiap start.
+  # --protocol http2: QUIC (UDP) sering putus di jaringan rumah (error "no recent network activity"),
+  # http2 lewat TCP jauh lebih stabil. restart: cloudflared keluar sendiri kalau semua koneksi putus.
   tunnel:
     image: cloudflare/cloudflared:latest
-    command: tunnel --no-autoupdate --url http://app:8000
+    command: tunnel --no-autoupdate --protocol http2 --url http://app:8000
+    restart: unless-stopped
     depends_on:
       app:
         condition: service_healthy
